@@ -12,6 +12,11 @@
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
+/* Skolappar's snippet (class mode): one pile of ten sticks is a round; its result is the share
+   of the sticks taken without first pulling at one that was covered. */
+const report = (name, value) => window.skolappar?.event(name, value);
+let rena = 0;
+
 const COL = {
   ink: '#3f3a34', dim: '#7d766c', cream: '#fffaf3', paper: '#fffdf7',
   bench: '#e8cf9f', benchD: '#d3b47c', benchL: '#f4e2bd',
@@ -592,6 +597,8 @@ function start() {
   G.conf = [];
   G.t = (performance.now() - T0) / 1000;
   nyHog();
+  rena = 0;
+  report('round_start');
   speak(ROST.start, true);
   G.sayDo = ROST.hjalp;
   G.sayAt = G.t + 1.4;
@@ -625,6 +632,7 @@ function slapp() {
   G.sticks = G.sticks.filter(k => k !== s);
   G.tagna.push(s.col);
   G.taken++;
+  if (G.misses === 0) rena++;
   G.misses = 0;
   G.hintOn = false;
   G.lastTake = G.t;
@@ -640,6 +648,7 @@ function slapp() {
   if (G.taken >= 10) {
     G.screen = 'fest';
     G.festT = G.t;
+    report('round_done', Math.round(100 * rena / G.taken));
     G.rakna = 0;
     G.raknaAt = G.t + 1.1;
     SND.win();
@@ -676,6 +685,7 @@ function onDown(x, y) {
   } else {
     s.wig = G.t;
     G.misses++;
+    report('hint');
     SND.fast();
     speak(ROST.fel, true);
     if (G.misses >= 2) {
